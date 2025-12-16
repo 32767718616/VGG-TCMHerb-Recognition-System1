@@ -49,7 +49,7 @@ except ImportError as e:
 
 # 导入简单价格显示模块
 try:
-    from simple_price_display_fixed import get_simple_price_info
+    from simple_price_display_fixed import get_price_info
     HAS_SIMPLE_PRICE = True
     print("SUCCESS: Simple price display module loaded successfully")
 except ImportError as e:
@@ -260,23 +260,6 @@ def train_model():
 @app.route('/info')
 def info():
     return render_template('info.html', intelligent_mode=model_loaded)
-
-@app.route('/price_details/<herb_name>')
-def price_details(herb_name):
-    """价格详情页面"""
-    if not HAS_PRICE_DATA or not price_db:
-        flash('价格数据模块不可用', 'error')
-        return redirect(url_for('index'))
-
-    price_info = price_db.get_price_display(herb_name)
-    if not price_info:
-        flash(f'未找到 {herb_name} 的价格信息', 'error')
-        return redirect(url_for('index'))
-
-    return render_template('price_details.html',
-                         herb_name=herb_name,
-                         price_info=price_info,
-                         all_herbs=price_db.get_all_herbs_with_prices())
 
 @app.route('/api/predict', methods=['POST'])
 def api_predict():
