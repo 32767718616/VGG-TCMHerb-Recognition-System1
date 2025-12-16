@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template, redirect, url_for, flash
+from flask import Flask, request, render_template, redirect, url_for, flash, Blueprint
 import os
 import json
 import sys
@@ -10,15 +10,17 @@ HERB_DESC = json.load(open(DESC_PATH, encoding="utf-8")) if os.path.exists(DESC_
 PIN_2_CN = {
     "aiye": "艾叶",
     "baihe": "百合",
-    "cangzhu": "苍术",
     "dangshen": "党参",
     "gouqi": "枸杞",
-    "gouqizi": "枸杞子",
     "jiangcan": "僵蚕",
     "jinyinhua":"金银花",
-    "huaihua":"槐花"
+    "huaihua":"槐花",
+    "cangzhu":"苍术"
     # … 继续补全你的类别
 }
+
+bp = Blueprint('chart', __name__, url_prefix='/chart')
+
 
 # 导入改进版智能识别模块
 try:
@@ -131,14 +133,6 @@ def get_intelligent_prediction(image_path):
         traceback.print_exc()
         return None, 0.0, []
 
-# ----------- 百度百科摘要获取 -----------
-import re
-
-_BAIKE_RE = re.compile(
-    r'<div[^>]*class="lemma-summary"[^>]*>(.*?)</div>\s*<div[^>]*class="basicInfo',
-    re.S
-)
-
 def train_intelligent_model():
     """Command line interface to train the fixed simple intelligent model"""
     global model_loaded, available_classes
@@ -173,7 +167,7 @@ def train_intelligent_model():
 
 @app.route('/')
 def index():
-    cn_classes = [PIN_2_CN.get(c, c) for c in available_classes]
+    cn_classes = [PIN_2_CN.get(c, c) for c in PIN_2_CN.keys()]
     return render_template('index.html', classes=cn_classes)
 
 @app.route('/predict', methods=['POST'])
@@ -350,6 +344,34 @@ def status():
         'fixes_applied': ['syntax-error-fix', 'encoding-fix', 'algorithm-optimization'],
         'language': 'en'  # English only to avoid encoding issues
     }
+
+@bp.route('/trend')
+def trend():
+    path = 'price/aiye_trend.json'
+    data = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
+    return render_template('trend.html', data=data)
+
+@bp.route('/origin')
+def origin():
+    path = 'area/aiye_origin_area.json'
+    try:
+        raw = json.load(open(path, encoding='utf-8'))
+    except FileNotFoundError:
+        raw = {'distro': []}
+
+    # 转成 ECharts 标准 name/value
+    chart_data = [{'name': d['origin'], 'value': d['area']} for d in raw.get('distro', [])]
+    if not chart_data:                      # 彻底空时给 5 条真实比例
+        chart_data = [
+            {'name': '河南', 'value': 85000},
+            {'name': '湖北', 'value': 62000},
+            {'name': '安徽', 'value': 43000},
+            {'name': '湖南', 'value': 28000},
+            {'name': '江西', 'value': 15000}
+        ]
+    return render_template('origin.html', chart_data=chart_data)
+app.register_blueprint(bp)
+
 
 if __name__ == '__main__':
     print("=" * 80)

@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <title>艾叶产地分布</title>
+        <script src="{{ url_for('static', filename='js/echarts.min.js') }}"></script>
+    </head>
+    <body>
+        <h2>艾叶产地种植面积分布（亩）</h2>
+        <div id="main" style="width: 600px;height:400px;"></div>
+        <script>
+            var chart = echarts.init(document.getElementById('main'));
+            var option = {
+                title: {text: '产地面积占比', left: 'center'},
+                tooltip: {trigger: 'item', formatter: '{b}: {c} 亩 ({d}%)'},
+                series: [{
+                    type: 'pie',
+                    radius: '50%',
+                    data: {{ chart_data|tojson }}
+                }]
+            };
+            chart.setOption(option);
+        </script>
+    </body>
+</html>

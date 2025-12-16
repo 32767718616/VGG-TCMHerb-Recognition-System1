@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>艾叶价格趋势</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+</head>
+<body>
+<h2>艾叶价格趋势（元/公斤）</h2>
+<div id="main" style="width: 800px;height:400px;"></div>
+<script>
+var chart = echarts.init(document.getElementById('main'));
+var option = {
+    xAxis: {type: 'category', data: {{ data.trend|map(attribute='date')|list|tojson }} },
+    yAxis: {type: 'value', name: '价格（元/公斤）'},
+    series: [{type: 'line', data: {{ data.trend|map(attribute='price')|list|tojson }} }]
+};
+chart.setOption(option);
+</script>
+</body>
+</html>
