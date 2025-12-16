@@ -8,7 +8,6 @@ from PIL import Image
 import matplotlib.pyplot as plt
 from paddle.io import Dataset
 from parameters import train_parameters
-from model import VGGNet
 
 random.seed(200)
 
