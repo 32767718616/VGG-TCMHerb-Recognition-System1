@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}中草药识别系统 - 首页{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4">
+            <i class="fas fa-leaf me-3"></i>中草药识别系统
+        </h1>
+        <p class="lead mb-4">基于深度学习VGG网络的智能中草药图像识别</p>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card bg-white text-dark">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">上传中草药图片进行识别</h5>
+                        <form action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data">
+                            <div class="upload-area mb-3" id="uploadArea">
+                                <i class="fas fa-cloud-upload-alt fa-3x mb-3 text-primary"></i>
+                                <p class="mb-2">点击选择图片或拖拽文件到此处</p>
+                                <p class="text-muted small">支持 JPG, PNG, GIF 格式，最大16MB</p>
+                                <input type="file" name="file" id="fileInput" class="form-control d-none" accept="image/*">
+                                <button type="button" class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                                    <i class="fas fa-folder-open me-2"></i>选择文件
+                                </button>
+                            </div>
+                            <div id="fileInfo" class="mb-3 text-center" style="display: none;">
+                                <span class="badge bg-success" id="fileName"></span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary ms-2" onclick="clearFile()">
+                                    <i class="fas fa-times"></i> 清除
+                                </button>
+                            </div>
+                            <button type="submit" class="btn btn-lg btn-success w-100" id="submitBtn" disabled>
+                                <i class="fas fa-search me-2"></i>开始识别
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="display-5 mb-3">系统特点</h2>
+                <p class="lead text-muted">先进的深度学习技术，精准识别中草药种类</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-brain fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="card-title">深度学习</h5>
+                        <p class="card-text">基于VGG-16卷积神经网络，提供高精度的图像识别能力</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-tachometer-alt fa-3x text-success"></i>
+                        </div>
+                        <h5 class="card-title">快速识别</h5>
+                        <p class="card-text">秒级响应时间，快速给出识别结果和置信度评分</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-seedling fa-3x text-warning"></i>
+                        </div>
+                        <h5 class="card-title">多种中草药</h5>
+                        <p class="card-text">支持识别多种常见中草药种类</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Supported Classes Section -->
+{% if classes %}
+<section class="bg-light py-5">
+    <div class="container">
+        <div class="row text-center mb-4">
+            <div class="col-12">
+                <h3>可识别的中草药种类</h3>
+                <p class="text-muted">目前支持以下中草药种类的识别</p>
+            </div>
+        </div>
+        <div class="row">
+            {% for class_name in classes %}
+            <div class="col-md-2 col-sm-4 col-6 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-leaf fa-2x text-primary mb-2"></i>
+                        <h6 class="card-title">{{ class_name }}</h6>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // 文件选择事件
+    fileInput.addEventListener('change', function(e) {
+        handleFileSelect(e.target.files[0]);
+    });
+
+    // 拖拽事件
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.classList.add('bg-light');
+    });
+
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        this.classList.remove('bg-light');
+    });
+
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.classList.remove('bg-light');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            handleFileSelect(files[0]);
+        }
+    });
+
+    function handleFileSelect(file) {
+        if (file) {
+            if (file.type.startsWith('image/')) {
+                fileName.textContent = file.name;
+                fileInfo.style.display = 'block';
+                submitBtn.disabled = false;
+            } else {
+                alert('请选择图片文件！');
+                clearFile();
+            }
+        }
+    }
+
+    window.clearFile = function() {
+        fileInput.value = '';
+        fileInfo.style.display = 'none';
+        submitBtn.disabled = true;
+    };
+});
+</script>
+{% endblock %}

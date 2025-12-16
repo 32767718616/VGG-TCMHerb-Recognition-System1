@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="text-center mb-4">
+                <img src="{{ image_url }}" alt="{{ predicted_class }}" class="img-fluid rounded" style="max-height: 350px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                <h2 class="mt-3">{{ predicted_class }}</h2>
+                <div class="confidence-badge {% if confidence > 0.8 %}bg-success{% elif confidence > 0.6 %}bg-warning{% else %}bg-danger{% endif %}">
+                    置信度: {{ (confidence * 100)|round(1) }}%
+                </div>
+                <div class="mt-3">
+                    <h5><i class="fas fa-brain me-2"></i>识别技术</h5>
+                    <p class="lead">{{ algorithm }}</p>
+                    <small>基于VGG深度学习 + 93维特征向量分析</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h3><i class="fas fa-chart-line me-2"></i>市场价格信息</h3>
+                </div>
+                <div class="card-body">
+                    <!-- 百度百科栏 -->
+                    {% if baike_summary %}
+                    <div class="alert alert-light border">
+                        <h5><i class="fas fa-book-open text-primary me-2"></i>百度百科</h5>
+                        <p class="mb-2">{{ baike_summary }}</p>
+                        <a class="btn btn-sm btn-outline-primary"
+                           href="https://baike.baidu.com/item/{{ predicted_class|urlencode }}"
+                           target="_blank" rel="noopener">
+                            查看完整词条 <i class="fas fa-external-link-alt ms-1"></i>
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <h5><i class="fas fa-book-open me-2"></i>暂无百科信息</h5>
+                        <p class="mb-0">未找到“{{ predicted_class }}”的百度百科词条</p>
+                    </div>
+                    {% endif %}
+                    <hr>
+
+                    {% if predicted_class == '艾叶' %}
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-leaf me-2"></i>艾叶 - 河南产地</h5>
+                        <p><strong>市场价格:</strong> 7.80-8.00 元/公斤</p>
+                        <p><strong>规格等级:</strong> 统货</p>
+                        <p><strong>主要市场:</strong> 亳州药市、安国药市等</p>
+                        <hr>
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i> 价格数据来源：您提供的中草药行情.txt<br>
+                            <i class="fas fa-exclamation-triangle"></i> 仅供参考，实际交易请以当地市场为准
+                        </small>
+                    </div>
+                    {% elif predicted_class == '百合' %}
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-leaf me-2"></i>百合 - 多规格可选</h5>
+                        <p><strong>安徽统货:</strong> 75.00-78.00 元/公斤</p>
+                        <p><strong>湖南统货:</strong> 80.00 元/公斤</p>
+                        <p><strong>甘肃优质品:</strong> 200.00 元/公斤</p>
+                        <p><strong>甘肃统货:</strong> 155.00 元/公斤</p>
+                        <p><strong>主要市场:</strong> 亳州、安国、成都、玉林、廉桥、普宁</p>
+                        <hr>
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i> 价格数据来源：中草药行情.txt<br>
+                            <i class="fas fa-exclamation-triangle"></i> 仅供参考，实际交易请以当地市场为准
+                        </small>
+                    </div>
+                    {% elif predicted_class == '苍术' %}
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-leaf me-2"></i>苍术 - 内蒙古产地</h5>
+                        <p><strong>半撞皮:</strong> 90.00 元/公斤</p>
+                        <p><strong>光货:</strong> 110.00 元/公斤</p>
+                        <p><strong>主要市场:</strong> 亳州、安国、成都、玉林、廉桥、普宁</p>
+                        <hr>
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i> 价格数据来源：中草药行情.txt<br>
+                            <i class="fas fa-exclamation-triangle"></i> 仅供参考，实际交易请以当地市场为准
+                        </small>
+                    </div>
+                    {% elif predicted_class == '党参' %}
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-leaf me-2"></i>党参 - 甘肃白条党</h5>
+                        <p><strong>市场价格:</strong> 88.20 元/公斤</p>
+                        <p><strong>主要市场:</strong> 亳州88.00、安国88.00、普宁89.00 元/公斤</p>
+                        <hr>
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i> 价格数据来源：中草药行情.txt<br>
+                            <i class="fas fa-exclamation-triangle"></i> 仅供参考，实际交易请以当地市场为准
+                        </small>
+                    </div>
+                    {% elif predicted_class == '枸杞' or predicted_class == '枸杞子' %}
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-leaf me-2"></i>枸杞子 - 宁夏/青海产地</h5>
+                        <p><strong>青海280粒:</strong> 46.00-50.00 元/公斤</p>
+                        <p><strong>宁夏选货:</strong> 70.00 元/公斤</p>
+                        <p><strong>主要市场:</strong> 亳州、安国、成都、玉林、廉桥、普宁</p>
+                        <hr>
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i> 价格数据来源：中草药行情.txt<br>
+                            <i class="fas fa-exclamation-triangle"></i> 仅供参考，实际交易请以当地市场为准
+                        </small>
+                    </div>
+                    {% elif predicted_class == '僵蚕' %}
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-leaf me-2"></i>僵蚕 - 广西/四川产地</h5>
+                        <p><strong>广西统货:</strong> 120.00 元/公斤</p>
+                        <p><strong>四川统货:</strong> 135.00 元/公斤</p>
+                        <p><strong>主要市场:</strong> 亳州、安国、成都、玉林、廉桥、普宁</p>
+                        <hr>
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i> 价格数据来源：中草药行情.txt<br>
+                            <i class="fas fa-exclamation-triangle"></i> 仅供参考，实际交易请以当地市场为准
+                        </small>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <h5><i class="fas fa-exclamation-triangle me-2"></i>暂无价格信息</h5>
+                        <p>抱歉，{{ predicted_class }} 目前暂无市场价格数据</p>
+                        <p>建议您咨询当地中药材市场或专业机构获取最新价格信息</p>
+                    </div>
+                    {% endif %}
+
+                    {% if all_probabilities and all_probabilities|length > 1 %}
+                    <div class="mt-4">
+                        <h5 class="text-center"><i class="fas fa-list me-2"></i>其他可能的中草药</h5>
+                        <div class="row">
+                            {% for herb, prob in all_probabilities[1:5] %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card">
+                                        <div class="card-body text-center">
+                                            <h6>{{ herb }}</h6>
+                                            <div class="progress mb-2">
+                                                <div class="progress-bar" style="width: {{ (prob * 100)|round(1) }}%"></div>
+                                            </div>
+                                            <small class="text-muted">{{ (prob * 100)|round(1) }}% 置信度</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <hr>
+
+                    <div class="text-center mt-4">
+                        <a href="/" class="btn btn-primary btn-lg me-2">
+                            <i class="fas fa-home"></i> 返回首页
+                        </a>
+                        <a href="/info" class="btn btn-info btn-lg me-2">
+                            <i class="fas fa-cog"></i> 系统信息
+                        </a>
+                        <button onclick="window.print()" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-print"></i> 打印结果
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

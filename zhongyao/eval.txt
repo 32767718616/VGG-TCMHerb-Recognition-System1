@@ -1,0 +1,5 @@
+D:/PyProject/zhongyao/Chinese Medicine Infer\huaihua/huaihua01.jpg	3
+D:/PyProject/zhongyao/Chinese Medicine Infer\jinyinhua/jinyinhua01.jpg	4
+D:/PyProject/zhongyao/Chinese Medicine Infer\gouqi/gouqi01.jpg	2
+D:/PyProject/zhongyao/Chinese Medicine Infer\dangshen/dangshen01.jpg	1
+D:/PyProject/zhongyao/Chinese Medicine Infer\baihe/baihe01.jpg	0
